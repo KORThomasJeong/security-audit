@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security Audit Skill 구성 가이드</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --accent-subtle: #1f6feb22;
+    --green: #3fb950;
+    --orange: #d29922;
+    --red: #f85149;
+    --purple: #bc8cff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 0;
+  }
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 24px;
+  }
+  h1 {
+    font-size: 2em;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 24px;
+  }
+  h2 {
+    font-size: 1.5em;
+    margin-top: 48px;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  h3 {
+    font-size: 1.15em;
+    margin-top: 28px;
+    margin-bottom: 12px;
+    color: var(--accent);
+  }
+  p { margin-bottom: 12px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px 6px;
+    font-size: 0.9em;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  }
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    overflow-x: auto;
+    margin: 12px 0 20px;
+  }
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 0.85em;
+    line-height: 1.6;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0 20px;
+    font-size: 0.92em;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    text-align: left;
+  }
+  th {
+    background: var(--surface);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  tr:hover td { background: #1c2128; }
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 40px 0;
+  }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.78em;
+    font-weight: 600;
+  }
+  .badge-blue { background: var(--accent-subtle); color: var(--accent); border: 1px solid var(--accent); }
+  .badge-green { background: #23883318; color: var(--green); border: 1px solid var(--green); }
+  .badge-orange { background: #d2992218; color: var(--orange); border: 1px solid var(--orange); }
+  .callout {
+    background: var(--surface);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    margin: 16px 0;
+  }
+  .callout-warn { border-left-color: var(--orange); }
+  .toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 24px 0;
+  }
+  .toc h3 { margin-top: 0; color: var(--text); }
+  .toc ol { padding-left: 20px; }
+  .toc li { margin: 6px 0; }
+  .toc a { font-size: 0.95em; }
+  .flow-chart {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 16px 0 24px;
+  }
+  .flow-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 0.88em;
+    text-align: center;
+    min-width: 130px;
+  }
+  .flow-step strong { display: block; color: var(--accent); font-size: 0.8em; margin-bottom: 2px; }
+  .flow-arrow { color: var(--text-muted); font-size: 1.3em; }
+  .footer {
+    margin-top: 60px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.85em;
+  }
+  @media (max-width: 640px) {
+    .container { padding: 20px 16px; }
+    h1 { font-size: 1.5em; }
+    h2 { font-size: 1.25em; }
+    table { font-size: 0.82em; }
+    th, td { padding: 6px 8px; }
+    .flow-chart { flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Security Audit Skill 구성 가이드</h1>
+<p>
+  <span class="badge badge-blue">v1.0</span>
+  <span class="badge badge-green">47 Checks</span>
+  <span class="badge badge-orange">Claude Code Skill</span>
+</p>
+<p><code>/security-audit</code> 스킬은 <strong>웹/API 보안 가이드 27개 항목</strong>과 <strong>AI/LLM 보안 가이드 20개 항목</strong>을 기반으로 프로젝트 코드를 정적 점검하는 Claude Code 스킬입니다.</p>
+
+<div class="toc">
+  <h3>목차</h3>
+  <ol>
+    <li><a href="#overview">개요 및 적용 기준</a></li>
+    <li><a href="#install-zip">ZIP 패키지 설치 방법</a></li>
+    <li><a href="#usage">사용법</a></li>
+    <li><a href="#checklist-web">웹/API 보안 점검 항목 (27개)</a></li>
+    <li><a href="#checklist-llm">AI/LLM 보안 점검 항목 (20개)</a></li>
+    <li><a href="#gov-mapping">정부 개발보안 가이드 매핑</a></li>
+    <li><a href="#stack">기술 스택별 조정</a></li>
+    <li><a href="#output">보고서 출력 형식</a></li>
+    <li><a href="#customize">스킬 커스터마이징</a></li>
+    <li><a href="#ref">참고 자료</a></li>
+  </ol>
+</div>
+
+<!-- ==================== 1. 개요 ==================== -->
+<h2 id="overview">1. 개요 및 적용 기준</h2>
+<table>
+  <tr><th>구분</th><th>내용</th></tr>
+  <tr><td>웹/API 보안</td><td>행정안전부 소프트웨어 개발보안 가이드 (설계단계 SR1-1 ~ SR4-1, 20개 항목)</td></tr>
+  <tr><td>AI/LLM 보안</td><td>AI/LLM 개발보안 가이드라인 v1.1.0 (LLM-01 ~ LLM-20)</td></tr>
+  <tr><td>회사 체크리스트</td><td>8개 분류, 27개 세부 항목</td></tr>
+</table>
+
+<h3>스킬 파일 위치</h3>
+<pre><code>.claude/commands/security-audit.md</code></pre>
+
+<!-- ==================== 2. ZIP 설치 ==================== -->
+<h2 id="install-zip">2. ZIP 패키지 설치 방법</h2>
+
+<p><code>security-audit-skill.zip</code> 파일을 대상 서버로 전송한 뒤 아래 방법 중 하나를 선택합니다.</p>
+
+<h3>방법 A: 설치 스크립트 사용 (권장)</h3>
+<pre><code># 1. zip 압축 해제
+unzip security-audit-skill.zip -d security-audit-skill
+cd security-audit-skill
+
+# 2-a. 특정 프로젝트에 설치
+bash install.sh /path/to/project
+
+# 2-b. 글로벌 설치 (모든 프로젝트에서 사용)
+bash install.sh</code></pre>
+
+<p><strong>Windows:</strong></p>
+<pre><code>REM 1. zip 압축 해제 후 폴더 진입
+cd security-audit-skill
+
+REM 2-a. 특정 프로젝트에 설치
+install.bat C:\path\to\project
+
+REM 2-b. 글로벌 설치
+install.bat</code></pre>
+
+<h3>방법 B: 수동 설치</h3>
+<pre><code># 1. zip 압축 해제
+unzip security-audit-skill.zip -d security-audit-skill
+
+# 2. 스킬 파일만 복사
+mkdir -p /path/to/project/.claude/commands
+cp security-audit-skill/security-audit.md /path/to/project/.claude/commands/
+
+# (선택) 가이드 문서 복사
+cp security-audit-skill/SECURITY_SKILL_GUIDE.md /path/to/project/docs/
+cp security-audit-skill/SECURITY_SKILL_GUIDE.html /path/to/project/docs/</code></pre>
+
+<h3>방법 C: 글로벌 등록 (모든 프로젝트 공용)</h3>
+<pre><code># ~/.claude/commands/ 에 배치하면 어느 프로젝트에서든 호출 가능
+mkdir -p ~/.claude/commands
+cp security-audit-skill/security-audit.md ~/.claude/commands/</code></pre>
+
+<div class="callout callout-warn">
+  <strong>참고:</strong> 글로벌 설치 시 <code>~/.claude/commands/</code> 에 배치하면 모든 프로젝트에서 <code>/security-audit</code> 으로 호출 가능합니다. 프로젝트별 커스터마이징이 필요하면 프로젝트 로컬 설치를 권장합니다.
+</div>
+
+<!-- ==================== 3. 사용법 ==================== -->
+<h2 id="usage">3. 사용법</h2>
+
+<h3>기본 실행</h3>
+<pre><code>/security-audit</code></pre>
+
+<h3>실행 흐름</h3>
+<div class="flow-chart">
+  <div class="flow-step"><strong>Step 1</strong>프로젝트 구조 파악</div>
+  <span class="flow-arrow">&#8594;</span>
+  <div class="flow-step"><strong>Step 2</strong>웹/API 27개 점검</div>
+  <span class="flow-arrow">&#8594;</span>
+  <div class="flow-step"><strong>Step 3</strong>AI/LLM 20개 점검</div>
+  <span class="flow-arrow">&#8594;</span>
+  <div class="flow-step"><strong>Step 4</strong>코드 패턴 검색</div>
+  <span class="flow-arrow">&#8594;</span>
+  <div class="flow-step"><strong>Step 5</strong>보고서 생성</div>
+  <span class="flow-arrow">&#8594;</span>
+  <div class="flow-step"><strong>Step 6</strong>개선 조치</div>
+</div>
+
+<h3>부분 점검</h3>
+<pre><code>/security-audit 웹보안만
+/security-audit LLM보안만
+/security-audit 인증/세션만</code></pre>
+
+<!-- ==================== 4. 웹/API 점검 항목 ==================== -->
+<h2 id="checklist-web">4. 웹/API 보안 점검 항목 (27개, 8개 카테고리)</h2>
+
+<table>
+  <tr><th>카테고리</th><th>항목 수</th><th>핵심 점검 내용</th></tr>
+  <tr><td>1. 입/출력 값 검증</td><td>5</td><td>XSS, CSRF, SQL Injection, XXE, 리다이렉트</td></tr>
+  <tr><td>2. 파일처리</td><td>2</td><td>파일 업로드 검증(확장자/MIME/magic bytes), 다운로드 보안</td></tr>
+  <tr><td>3. 접근통제</td><td>6</td><td>패스워드 정책, 계정 잠금, 관리자 분리, 검색엔진 노출</td></tr>
+  <tr><td>4. 인증/세션</td><td>5</td><td>쿠키 보안(httpOnly/secure/sameSite), 세션 관리, 권한 상승</td></tr>
+  <tr><td>5. 정보 저장/전송</td><td>2</td><td>시크릿 관리(하드코딩 방지), 전송 보안(HTTPS)</td></tr>
+  <tr><td>6. 오류 처리</td><td>2</td><td>에러 정보 노출, 글로벌 핸들러</td></tr>
+  <tr><td>7. 컴포넌트 보안</td><td>4</td><td>서버 정보 노출, 보안 헤더, CORS/body limit 설정</td></tr>
+  <tr><td>8. 기타</td><td>2</td><td>의존성 취약점(npm audit), CI/CD 보안</td></tr>
+</table>
+
+<!-- ==================== 5. AI/LLM 점검 항목 ==================== -->
+<h2 id="checklist-llm">5. AI/LLM 보안 점검 항목 (20개)</h2>
+
+<table>
+  <tr><th>번호</th><th>점검 항목</th><th>중요도</th></tr>
+  <tr><td>LLM-01</td><td>클라이언트 내 프롬프트 생성 (서버 측 조립 여부)</td><td>중요</td></tr>
+  <tr><td>LLM-02</td><td>프롬프트 인젝션 (특수 토큰 필터링, 패턴 탐지)</td><td>중요</td></tr>
+  <tr><td>LLM-03</td><td>민감 정보 노출 (PII, SELECT *, 응답 필터링)</td><td>중요</td></tr>
+  <tr><td>LLM-04</td><td>오류 메시지 출력 (AI API 에러 새니타이징)</td><td>일반</td></tr>
+  <tr><td>LLM-05</td><td>모델 서비스 거부 (Rate Limit, 타임아웃, 페이로드 제한)</td><td>중요</td></tr>
+  <tr><td>LLM-06</td><td>취약한 서드파티 소프트웨어 (보안 패키지 설치)</td><td>중요</td></tr>
+  <tr><td>LLM-07</td><td>RAG 데이터 오염 (벡터DB 무결성)</td><td>중요</td></tr>
+  <tr><td>LLM-08</td><td>시크릿 키 노출 (암호화, 기본값 제거, Git 제외)</td><td>중요</td></tr>
+  <tr><td>LLM-09</td><td>API 매개변수 변조 (입력 스키마 검증)</td><td>중요</td></tr>
+  <tr><td>LLM-10</td><td>부적절한 권한 (RBAC, DB 기반 검증)</td><td>중요</td></tr>
+  <tr><td>LLM-11</td><td>사용자 동의 절차 누락 (외부 API 전송 고지)</td><td>일반</td></tr>
+  <tr><td>LLM-12</td><td>샌드박스 미적용 (eval/Function 사용 여부)</td><td>중요</td></tr>
+  <tr><td>LLM-13</td><td>모델 내부 악성 페이로드 (로컬 모델 파일)</td><td>중요</td></tr>
+  <tr><td>LLM-14</td><td>모델 내 민감 정보 (파인튜닝 데이터)</td><td>일반</td></tr>
+  <tr><td>LLM-15</td><td>학습 데이터 오염 (자체 학습 검증)</td><td>일반</td></tr>
+  <tr><td>LLM-16</td><td>통신 데이터 무결성/기밀성 (HTTPS, CORS, 보안 헤더)</td><td>중요</td></tr>
+  <tr><td>LLM-17</td><td>접근 제어 및 인증 (AI 엔드포인트 인증)</td><td>중요</td></tr>
+  <tr><td>LLM-18</td><td>입력 유효성 검증/출력 필터링</td><td>중요</td></tr>
+  <tr><td>LLM-19</td><td>로그 및 모니터링 (토큰/비용 추적, 감사 로그)</td><td>일반</td></tr>
+  <tr><td>LLM-20</td><td>미정의 취약점 (추가 발견사항)</td><td>일반</td></tr>
+</table>
+
+<!-- ==================== 6. 정부 매핑 ==================== -->
+<h2 id="gov-mapping">6. 정부 개발보안 가이드 매핑</h2>
+
+<table>
+  <tr><th>정부 기준</th><th>항목명</th><th>스킬 항목</th></tr>
+  <tr><td>SR1-1</td><td>DBMS 조회 결과 검증</td><td>1-2 (SQL Injection)</td></tr>
+  <tr><td>SR1-2</td><td>XML 조회 결과 검증</td><td>1-4 (XXE)</td></tr>
+  <tr><td>SR1-5</td><td>웹 서비스 요청 결과 검증</td><td>1-1 (XSS)</td></tr>
+  <tr><td>SR1-6</td><td>중요기능 수행 요청 검증</td><td>1-1 (CSRF)</td></tr>
+  <tr><td>SR1-9</td><td>보안기능 입력값 검증</td><td>1-3 (파라미터 조작)</td></tr>
+  <tr><td>SR1-10</td><td>업로드/다운로드 검증</td><td>2-1, 2-2</td></tr>
+  <tr><td>SR2-1</td><td>인증 대상 및 방식</td><td>3-3, 4-4</td></tr>
+  <tr><td>SR2-2</td><td>인증 수행 제한</td><td>3-2</td></tr>
+  <tr><td>SR2-3</td><td>비밀번호 관리</td><td>3-1</td></tr>
+  <tr><td>SR2-4</td><td>중요자원 접근통제</td><td>3-4, 4-3, 4-5</td></tr>
+  <tr><td>SR2-7</td><td>중요정보 저장</td><td>5-1</td></tr>
+  <tr><td>SR2-8</td><td>중요정보 전송</td><td>5-2</td></tr>
+  <tr><td>SR3-1</td><td>예외처리</td><td>6-1, 6-2, 7-1</td></tr>
+  <tr><td>SR4-1</td><td>세션통제</td><td>4-1, 4-2</td></tr>
+</table>
+
+<!-- ==================== 7. 기술 스택별 조정 ==================== -->
+<h2 id="stack">7. 기술 스택별 조정</h2>
+
+<p>스킬은 Node.js + Express + React 기반으로 작성되었지만, 다른 스택에서도 점검 항목은 동일합니다. 코드 검색 패턴만 조정하면 됩니다.</p>
+
+<h3>Python (Django / Flask)</h3>
+<table>
+  <tr><th>점검 항목</th><th>Node.js 패턴</th><th>Python 패턴</th></tr>
+  <tr><td>SQL Injection</td><td><code>grep "SELECT.*+"</code></td><td><code>grep "execute.*%\|execute.*format"</code></td></tr>
+  <tr><td>시크릿 노출</td><td><code>grep "process.env"</code></td><td><code>grep "os.environ\|settings.SECRET"</code></td></tr>
+  <tr><td>Rate Limit</td><td><code>express-rate-limit</code></td><td><code>django-ratelimit</code>, <code>flask-limiter</code></td></tr>
+  <tr><td>보안 헤더</td><td><code>helmet</code></td><td><code>django-security-middleware</code>, <code>flask-talisman</code></td></tr>
+  <tr><td>CSRF</td><td><code>csrfProtection.js</code></td><td><code>CsrfViewMiddleware</code> (Django 내장)</td></tr>
+</table>
+
+<h3>Java (Spring Boot)</h3>
+<table>
+  <tr><th>점검 항목</th><th>Node.js 패턴</th><th>Java 패턴</th></tr>
+  <tr><td>SQL Injection</td><td>parameterized query</td><td><code>PreparedStatement</code>, <code>@Query</code> (JPA)</td></tr>
+  <tr><td>인증</td><td><code>authenticateToken</code></td><td><code>Spring Security FilterChain</code></td></tr>
+  <tr><td>보안 헤더</td><td><code>helmet</code></td><td><code>HttpSecurity.headers()</code></td></tr>
+  <tr><td>CSRF</td><td><code>csrfProtection.js</code></td><td><code>CsrfConfigurer</code> (Spring Security 내장)</td></tr>
+</table>
+
+<!-- ==================== 8. 보고서 ==================== -->
+<h2 id="output">8. 보고서 출력 형식</h2>
+
+<table>
+  <tr><th>보고서</th><th>파일명</th><th>내용</th></tr>
+  <tr><td>웹/API 보안</td><td><code>docs/SECURITY_AUDIT_REPORT.md</code></td><td>27개 항목 점검 결과 + 개선 우선순위</td></tr>
+  <tr><td>AI/LLM 보안</td><td><code>docs/LLM_SECURITY_AUDIT.md</code></td><td>20개 항목 점검 결과 + 개선 이력</td></tr>
+</table>
+
+<h3>보고서 구조</h3>
+<pre><code>1. 종합 요약 (양호/미흡/해당없음 통계)
+2. 상세 점검 결과 (항목별 판정 + 근거 + 코드 위치)
+3. 정부 가이드 매핑 (SR1-1 ~ SR4-1 대응표)
+4. 미흡 항목 개선 우선순위 (Phase 1~3)
+5. 양호 항목 현황 (유지 필요 목록)</code></pre>
+
+<!-- ==================== 9. 커스터마이징 ==================== -->
+<h2 id="customize">9. 스킬 커스터마이징</h2>
+
+<h3>점검 항목 추가/수정</h3>
+<p><code>security-audit.md</code> 파일의 체크리스트 테이블에 행을 추가합니다:</p>
+<pre><code>| N-N | 새 점검 항목 | 중요 | SR코드 | 점검 방법 설명 |</code></pre>
+
+<h3>조치 패턴 추가</h3>
+<p>Step 6의 "일반적인 조치 패턴" 섹션에 새로운 패턴을 추가합니다.</p>
+
+<h3>코드 검색 패턴 추가</h3>
+<p>Step 4의 bash 명령어 목록에 새로운 grep 패턴을 추가합니다.</p>
+
+<!-- ==================== 10. 참고 자료 ==================== -->
+<h2 id="ref">10. 참고 자료</h2>
+<ul>
+  <li>소프트웨어 개발보안 가이드 (행정안전부) &mdash; 설계/구현 단계 보안 요구사항</li>
+  <li>AI/LLM 개발보안 가이드라인 v1.1.0 &mdash; LLM-01 ~ LLM-20 점검 기준</li>
+  <li><a href="https://owasp.org/www-project-top-ten/" target="_blank">OWASP Top 10</a> &mdash; 웹 애플리케이션 보안 위험 Top 10</li>
+  <li><a href="https://owasp.org/www-project-top-10-for-large-language-model-applications/" target="_blank">OWASP LLM Top 10</a> &mdash; LLM 애플리케이션 보안 위험 Top 10</li>
+</ul>
+
+<div class="footer">
+  <p><strong>최종 업데이트</strong>: 2026-03-17 &nbsp;|&nbsp; <strong>버전</strong>: 1.0</p>
+</div>
+
+</div>
+</body>
+</html>
